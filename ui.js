@@ -68,8 +68,32 @@ export function createUI(actions) {
     actions.onDeleteBullet(personId, id);
   }
 
+  // First tap arms the button, a second tap within 3 seconds deletes.
+  function twoStep(button, armedText, run) {
+    const label = button.textContent;
+    let armedAt = 0;
+    let timer;
+    const reset = () => {
+      clearTimeout(timer);
+      armedAt = 0;
+      button.textContent = label;
+      button.classList.remove("armed");
+    };
+    button.onclick = () => {
+      if (!armedAt) {
+        armedAt = Date.now();
+        button.textContent = armedText;
+        button.classList.add("armed");
+        timer = setTimeout(reset, 3000);
+      } else if (Date.now() - armedAt > 400) { // ignore accidental double taps
+        reset();
+        run();
+      }
+    };
+  }
+
   function makeBullet(personId, id) {
-    const input = el("textarea", { rows: 1, readOnly: reading(), ariaLabel: "Note" });
+    const input = el("textarea", { rows: 1, readOnly: reading(), ariaLabel: "Note", placeholder: "Write a note" });
     input.oninput = () => {
       grow(input);
       const value = input.value;
@@ -96,7 +120,9 @@ export function createUI(actions) {
         addBullet(personId, id);
       }
     });
-    return { id, input, li: el("li", {}, input), order: 0, text: "" };
+    const del = el("button", { className: "del", textContent: "×", type: "button", title: "Delete note", ariaLabel: "Delete note" });
+    twoStep(del, "Delete?", () => removeBullet(personId, id));
+    return { id, input, li: el("li", {}, input, del), order: 0, text: "" };
   }
 
   function renderBullets(personId, snapshot) {
@@ -186,8 +212,7 @@ export function createUI(actions) {
       }
     };
     add.onclick = () => addBullet(id);
-    remove.onclick = () => {
-      if (!confirm(`Delete ${name.value || "this person"} and all their notes?`)) return;
+    twoStep(remove, "Tap again to delete", () => {
       clearTimeout(pending.get(id)?.timer);
       pending.delete(id);
       for (const bulletId of person.bullets.keys()) {
@@ -195,7 +220,7 @@ export function createUI(actions) {
         pending.delete(bulletId);
       }
       actions.onDeletePerson(id, [...person.bullets.keys()]);
-    };
+    });
     return person;
   }
 
