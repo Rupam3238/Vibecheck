@@ -1,0 +1,21 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAllowedUser() {
+      return request.auth != null
+        && request.auth.token.email in [
+          "duttarupam027@gmail.com",
+          "falcongaming803@gmail.com"
+        ];
+    }
+
+    match /people/{personId} {
+      allow read, write: if isAllowedUser();
+
+      match /bullets/{bulletId} {
+        allow read, write: if isAllowedUser();
+      }
+    }
+  }
+}

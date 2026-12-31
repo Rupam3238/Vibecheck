@@ -4,21 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vibecheck</title>
+<meta name="theme-color" content="#c22f3d">
+<meta name="description" content="A private notebook for remembering the people in your life.">
 <link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
 </head>
 <body>
 <header>
   <h1>Vibecheck</h1>
   <div id="tools" hidden>
     <input id="search" type="search" placeholder="Search a name" aria-label="Search a name">
-    <button id="add">Add person</button>
+    <button id="add" class="mutate">Add person</button>
     <button id="mode">Read</button>
     <button id="export">Export</button>
-    <button id="import">Import</button>
+    <button id="import" class="mutate">Import</button>
     <button id="out">Sign out</button>
     <input id="file" type="file" accept=".json" hidden>
   </div>
 </header>
+<p id="sync" class="sync" role="status" aria-live="polite" hidden>Waiting to sync</p>
 <p id="msg" role="status">Loading…</p>
 <button id="in" hidden>Sign in with Google</button>
 <main id="grid"></main>
