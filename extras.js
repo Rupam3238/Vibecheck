@@ -7,7 +7,7 @@ const $ = (id) => document.getElementById(id);
 
 export function createExtras(write) {
   let folders = [], current = "", cards = [], stops = [], refresh = () => {};
-  let view = { hide: false, photo: 14, scale: 100 };
+  let view = { hide: false, photo: 14, scale: 100, sort: "custom" };
   const rank = (p) => p.extra.pos ?? p.created;
   const byId = (id) => folders.find((f) => f.id === id);
   const path = (f, depth = 0) => (byId(f.parent) && depth < 20 ? path(byId(f.parent), depth + 1) + " › " : "") + f.name;
@@ -28,6 +28,9 @@ export function createExtras(write) {
     $("hide").textContent = view.hide ? "Show photos" : "Hide photos";
     $("psize").value = view.photo;
     $("scale").value = view.scale;
+    $("sortby").value = view.sort;
+    document.body.classList.toggle("sorted", view.sort !== "custom");
+    refresh();
   }
   const setView = (change) => { Object.assign(view, change); applyView(); write(save("settings", "view", view)); };
 
@@ -60,6 +63,7 @@ export function createExtras(write) {
     write(remove("folders", f.id));
   };
   $("hide").onclick = () => setView({ hide: !view.hide });
+  $("sortby").onchange = () => setView({ sort: $("sortby").value });
   $("psize").onchange = () => setView({ photo: Number($("psize").value) });
   $("scale").onchange = () => setView({ scale: Number($("scale").value) });
 
@@ -90,6 +94,8 @@ export function createExtras(write) {
       const level = el("input", { type: "range", min: 1, max: 10, step: 1, ariaLabel: "How well I know them" });
       level.oninput = () => { out.textContent = level.value + "/10"; };
       level.onchange = () => setPerson(p, { level: Number(level.value) });
+      // A tap on 1 changes no value, so save it here.
+      level.onpointerup = () => { if (!p.extra.level) level.onchange(); };
       const meter = el("div", { className: "meter" }, el("span", { textContent: "Know them" }), level, out);
       const frame = el("div", { className: "frame" });
       const fix = el("button", { type: "button", className: "fix", textContent: "Reposition" });
@@ -124,22 +130,31 @@ export function createExtras(write) {
       p.node.ondragover = (e) => e.preventDefault();
       p.node.ondrop = (e) => {
         e.preventDefault();
+        if (view.sort !== "custom") return;
         const dragged = cards.find((c) => c.id === e.dataTransfer.getData("text/plain"));
         if (!dragged || dragged === p) return;
         const side = cards.indexOf(dragged) < cards.indexOf(p) ? 1 : -1;
         const next = cards[cards.indexOf(p) + side];
         setPerson(dragged, { pos: next ? (rank(p) + rank(next)) / 2 : rank(p) + side });
       };
-      frame.after(meter, el("div", { className: "extra" }, grip, button("←", "Move earlier", -1), button("→", "Move later", 1), p.select));
+      frame.after(meter);
+      p.node.append(el("div", { className: "extra" }, grip, button("←", "Move earlier", -1), button("→", "Move later", 1), p.select));
       p.meter = { level, out };
     },
     update(p, data) {
+      const held = p.node.querySelector(".moving") ? { px: p.extra.px, py: p.extra.py } : {};
       p.extra = Object.fromEntries(FIELDS.filter((k) => data[k] !== undefined).map((k) => [k, data[k]]));
+      Object.assign(p.extra, held);
+      p.node.style.setProperty("--hue", data.level ? (data.level - 1) * 14 : 250);
       p.meter.level.value = data.level || 1;
       p.meter.out.textContent = data.level ? data.level + "/10" : "Not rated";
-      p.image.style.objectPosition = `${data.px ?? 50}% ${data.py ?? 50}%`;
+      p.image.style.objectPosition = `${p.extra.px ?? 50}% ${p.extra.py ?? 50}%`;
       fill(p.select, "No folder", data.folder);
     },
-    sort(list) { cards = [...list].sort((a, b) => rank(a) - rank(b)); return cards; }
+    sort(list) {
+      const by = { name: (a, b) => a.name.value.localeCompare(b.name.value), high: (a, b) => (b.extra.level || 0) - (a.extra.level || 0), low: (a, b) => (a.extra.level || 0) - (b.extra.level || 0) }[view.sort];
+      cards = [...list].sort((a, b) => by?.(a, b) || rank(a) - rank(b));
+      return cards;
+    }
   };
 }

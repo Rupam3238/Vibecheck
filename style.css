@@ -66,3 +66,18 @@ details{position:relative}
 .read .meter input{pointer-events:none}
 @media(max-width:640px){header{position:static}.grip{display:none}.menu{right:auto;left:0}}
 input[type=range]{border:0;background:none;padding:0;accent-color:var(--mark)}
+
+/* v3 */
+h1{background:linear-gradient(90deg,var(--mark),#ff6fa5);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card{border-top:3px solid hsl(var(--hue,250) 70% 58%);transition:transform .18s,box-shadow .18s;animation:in .3s both}
+.card:hover{transform:translateY(-3px);box-shadow:0 14px 32px #0004}
+.meter input{accent-color:hsl(var(--hue,250) 70% 55%)}
+@keyframes in{from{opacity:0;translate:0 10px}}
+@media(prefers-reduced-motion:reduce){.card{animation:none;transition:none}}
+ul{display:flex;flex-direction:column}
+.pin{min-height:2rem;min-width:2rem;padding:0;border:0;background:none;color:var(--soft);opacity:.45}
+li.pinned{order:-1;margin:.15rem -.4rem;padding:0 .4rem;border-radius:8px;background:color-mix(in srgb,#f5a623 18%,transparent)}
+li.pinned .pin{color:#f5a623;opacity:1}
+.read li:not(.pinned) .pin{display:none}
+.read .pin{pointer-events:none}
+.sorted .grip,.sorted .extra button{display:none}

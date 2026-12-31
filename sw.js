@@ -1,5 +1,5 @@
 // Network first, saved copy when offline, so the page itself opens without internet.
-const CACHE = "vibecheck-v4";
+const CACHE = "vibecheck-v5";
 const SDK = "https://www.gstatic.com/firebasejs/11.6.1/firebase-";
 const FILES = [
   "./",

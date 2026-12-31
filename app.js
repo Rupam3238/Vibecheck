@@ -109,7 +109,8 @@ async function importFile(file) {
     for (const bullet of person.bullets) {
       writes.push(saveBullet(person.id, bullet.id, {
         text: bullet.text,
-        order: bullet.order
+        order: bullet.order,
+        pin: bullet.pin
       }));
     }
   }

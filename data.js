@@ -48,7 +48,9 @@ export const deletePerson = (personId, bulletIds) =>
     await deleteDoc(doc(db, "people", personId));
   });
 
-export const watch = (name, onNext) => onSnapshot(collection(db, name), onNext, console.error);
+export const watch = (name, onNext) => onSnapshot(collection(db, name), onNext, (error) => {
+  document.getElementById("msg").textContent = `Could not load ${name}. Publish firestore.rules in Firebase. (${error.code})`;
+});
 export const save = (name, id, data) => trackWrite(() => setDoc(doc(db, name, id), data, { merge: true }));
 export const remove = (name, id) => trackWrite(() => deleteDoc(doc(db, name, id)));
 

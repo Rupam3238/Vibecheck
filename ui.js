@@ -122,7 +122,10 @@ export function createUI(actions) {
     });
     const del = el("button", { className: "del", textContent: "×", type: "button", title: "Delete note", ariaLabel: "Delete note" });
     twoStep(del, "Delete?", () => removeBullet(personId, id));
-    return { id, input, li: el("li", {}, input, del), order: 0, text: "" };
+    const pin = el("button", { className: "pin", textContent: "★", type: "button", title: "Remember before helping", ariaLabel: "Remember before helping" });
+    const li = el("li", {}, input, pin, del);
+    pin.onclick = () => actions.onSaveBullet(personId, id, { pin: !li.classList.contains("pinned") });
+    return { id, input, li, order: 0, text: "" };
   }
 
   function renderBullets(personId, snapshot) {
@@ -136,6 +139,8 @@ export function createUI(actions) {
       if (!bullet) person.bullets.set(document.id, (bullet = makeBullet(personId, document.id)));
       bullet.order = Number.isFinite(data.order) ? data.order : 0;
       bullet.text = typeof data.text === "string" ? data.text : "";
+      bullet.pin = data.pin === true;
+      bullet.li.classList.toggle("pinned", bullet.pin);
       if (!pending.has(document.id) && bullet.input.value !== bullet.text) bullet.input.value = bullet.text;
     });
     for (const [id, bullet] of person.bullets) {
@@ -147,6 +152,7 @@ export function createUI(actions) {
     const list = sorted(person);
     place(person.list, list.map((bullet) => bullet.li));
     list.forEach((bullet) => grow(bullet.input));
+    if ($("search").value) filter();
     if (person.bullets.has(focusId)) {
       person.bullets.get(focusId).input.focus();
       focusId = null;
@@ -228,7 +234,7 @@ export function createUI(actions) {
   function filter() {
     const query = $("search").value.toLocaleLowerCase();
     people.forEach((person) => {
-      person.node.hidden = !person.name.value.toLocaleLowerCase().includes(query) || !actions.extras.visible(person);
+      person.node.hidden = ![person.name, ...[...person.bullets.values()].map((b) => b.input)].some((field) => field.value.toLocaleLowerCase().includes(query)) || !actions.extras.visible(person);
     });
   }
 
@@ -295,7 +301,8 @@ export function createUI(actions) {
         bullets: sorted(person).map((bullet) => ({
           id: bullet.id,
           text: bullet.input.value,
-          order: bullet.order
+          order: bullet.order,
+          pin: bullet.pin === true
         }))
       }));
     },

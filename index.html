@@ -15,12 +15,13 @@
 <header>
   <h1>Vibecheck</h1>
   <div id="tools" hidden>
-    <input id="search" type="search" placeholder="Search a name" aria-label="Search a name">
+    <input id="search" type="search" placeholder="Search names or notes" aria-label="Search names or notes">
     <button id="add" class="mutate">+ Person</button>
     <button id="hide">Hide photos</button>
     <details>
       <summary>Menu</summary>
       <div class="menu">
+        <label>Sort people <select id="sortby"><option value="custom">My order</option><option value="name">Name</option><option value="low">Know least first</option><option value="high">Know best first</option></select></label>
         <label>Photo size <input id="psize" type="range" min="7" max="24"></label>
         <label>Overall size <input id="scale" type="range" min="80" max="130" step="5"></label>
         <button id="mode">Read</button>

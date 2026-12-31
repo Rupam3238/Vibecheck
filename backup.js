@@ -78,7 +78,7 @@ export function parseBackup(contents) {
         order: finiteNumber(bullet.order, `Note "${bulletId}" order`)
       };
       withinDocumentLimit(bulletData, `Note "${bulletId}"`);
-      return { id: bulletId, ...bulletData };
+      return { id: bulletId, ...bulletData, pin: bullet.pin === true };
     });
 
     const extra = {};
