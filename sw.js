@@ -1,5 +1,5 @@
 // Network first, saved copy when offline, so the page itself opens without internet.
-const CACHE = "vibecheck-v5";
+const CACHE = "vibecheck-v6";
 const SDK = "https://www.gstatic.com/firebasejs/11.6.1/firebase-";
 const FILES = [
   "./",
@@ -19,7 +19,7 @@ const FILES = [
   SDK + "auth.js",
   SDK + "firestore.js"
 ];
-self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES))));
+self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(
   caches.keys().then((keys) => Promise.all(
     keys.filter((key) => key.startsWith("vibecheck-") && key !== CACHE).map((key) => caches.delete(key))

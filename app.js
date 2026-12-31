@@ -3,6 +3,8 @@ import {
   createId,
   deleteBullet,
   deletePerson,
+  eraseLocalCopy,
+  hasPendingWrites,
   listenForBullets,
   listenForPeople,
   onWriteState,
@@ -31,15 +33,37 @@ const ui = createUI({
   onDeleteBullet: (personId, bulletId) => write(deleteBullet(personId, bulletId)),
   onDeletePerson: (id, bulletIds) => write(deletePerson(id, bulletIds)),
   onExport: () => createBackupDownload(ui.getBackup(), extras.folders()),
-  onImport: importFile
+  onImport: importFile,
+  onErase: eraseDevice
 });
 
+async function eraseDevice() {
+  ui.flushEdits();
+  await new Promise((done) => setTimeout(done, 100));
+  if (hasPendingWrites() || snapshotPending.size) {
+    showError("Some changes have not synced yet. Go online, wait for Synced, then try again.");
+    return;
+  }
+  if (!confirm("Sign out and erase the saved copy from this device? Close other Vibecheck tabs first. Your online notes stay.")) return;
+  try {
+    stopNotebookListeners();
+    extras.stop();
+    await signOut();
+    await eraseLocalCopy();
+    location.reload();
+  } catch (error) {
+    showError(`This device's copy was not erased: ${error.message}. Close other tabs and try again.`);
+  }
+}
+
 function showError(message) {
-  ui.setMessage(message);
+  ui.setMessage(message, true);
 }
 
 function write(promise) {
-  promise.catch((error) => showError(`Changes could not be saved: ${error.message}`));
+  promise.catch((error) => showError(error.code === "permission-denied"
+    ? "Not saved: Firebase refused it. Publish the latest firestore.rules, then try again."
+    : `Changes could not be saved: ${error.message}`));
 }
 
 function updateSyncStatus() {

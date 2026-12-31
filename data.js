@@ -6,6 +6,9 @@ import {
   doc,
   setDoc,
   deleteDoc,
+  writeBatch,
+  terminate,
+  clearIndexedDbPersistence,
   onSnapshot
 } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 import { firebaseApp } from "./auth.js";
@@ -42,14 +45,22 @@ export const saveBullet = (personId, bulletId, data) =>
   trackWrite(() => setDoc(doc(db, "people", personId, "bullets", bulletId), data, { merge: true }));
 export const deleteBullet = (personId, bulletId) =>
   trackWrite(() => deleteDoc(doc(db, "people", personId, "bullets", bulletId)));
-export const deletePerson = (personId, bulletIds) =>
-  trackWrite(async () => {
-    await Promise.all(bulletIds.map((id) => deleteDoc(doc(db, "people", personId, "bullets", id))));
-    await deleteDoc(doc(db, "people", personId));
-  });
+// One batch: all or nothing, and it is queued whole even when offline.
+export const deletePerson = (personId, bulletIds) => trackWrite(() => {
+  const batch = writeBatch(db);
+  for (const id of bulletIds.slice(0, 499)) batch.delete(doc(db, "people", personId, "bullets", id));
+  batch.delete(doc(db, "people", personId));
+  return batch.commit();
+});
+
+export const hasPendingWrites = () => pendingWrites > 0;
+export const eraseLocalCopy = async () => {
+  await terminate(db);
+  await clearIndexedDbPersistence(db);
+};
 
 export const watch = (name, onNext) => onSnapshot(collection(db, name), onNext, (error) => {
-  document.getElementById("msg").textContent = `Could not load ${name}. Publish firestore.rules in Firebase. (${error.code})`;
+  document.getElementById("msg").textContent = `Could not load ${name}. Publish the latest firestore.rules in Firebase, then reload. (${error.code})`;
 });
 export const save = (name, id, data) => trackWrite(() => setDoc(doc(db, name, id), data, { merge: true }));
 export const remove = (name, id) => trackWrite(() => deleteDoc(doc(db, name, id)));

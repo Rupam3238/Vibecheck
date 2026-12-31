@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Vibecheck</title>
 <meta name="theme-color" content="#5b4be0">
 <meta name="description" content="A private notebook for remembering the people in your life.">
@@ -28,15 +28,17 @@
         <button id="export">Export</button>
         <button id="import" class="mutate">Import</button>
         <button id="out">Sign out</button>
+        <button id="erase">Sign out and erase this device</button>
       </div>
     </details>
     <input id="file" type="file" accept=".json" hidden>
   </div>
-  <nav id="folders">
-    <select id="folder" aria-label="Show folder"></select>
+  <nav id="folders" aria-label="Folders">
+    <div id="crumbs"></div>
+    <div id="chips"></div>
     <button id="newfolder" class="mutate">+ Folder</button>
-    <button id="renamefolder" class="mutate">Rename</button>
-    <button id="delfolder" class="mutate">Delete folder</button>
+    <button id="renamefolder" hidden>Rename</button>
+    <button id="delfolder" hidden>Delete folder</button>
   </nav>
 </header>
 <p id="sync" class="sync" role="status" aria-live="polite" hidden>Waiting to sync</p>

@@ -1,9 +1,14 @@
 // Folders, familiarity rating, photo position, ordering and view settings.
 import { watch, save, remove, createId } from "./data.js";
 
-const FIELDS = ["level", "pos", "px", "py", "folder"];
+const FIELDS = ["level", "pos", "px", "py", "pz", "folder"];
 const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 const $ = (id) => document.getElementById(id);
+
+function frameImage(p) {
+  const at = `${p.extra.px ?? 50}% ${p.extra.py ?? 50}%`;
+  Object.assign(p.image.style, { objectPosition: at, transformOrigin: at, transform: `scale(${p.extra.pz ?? 1})` });
+}
 
 export function createExtras(write) {
   let folders = [], current = "", cards = [], stops = [], refresh = () => {};
@@ -32,21 +37,50 @@ export function createExtras(write) {
     document.body.classList.toggle("sorted", view.sort !== "custom");
     refresh();
   }
-  const setView = (change) => { Object.assign(view, change); applyView(); write(save("settings", "view", view)); };
+  const setView = (change) => { Object.assign(view, change); applyView(); write(save("settings", "view", { ...view })); };
+
+  const open = (id) => { current = id; drawNav(); refresh(); };
+  function folderButton(id, label, className) {
+    const b = el("button", { type: "button", className, textContent: label, onclick: () => open(id) });
+    b.ondragover = (e) => { e.preventDefault(); b.classList.add("over"); };
+    b.ondragleave = () => b.classList.remove("over");
+    b.ondrop = (e) => {
+      e.preventDefault();
+      b.classList.remove("over");
+      const p = cards.find((c) => c.id === e.dataTransfer.getData("text/plain"));
+      if (p) setPerson(p, { folder: id });
+    };
+    return b;
+  }
+  function drawNav() {
+    const trail = [];
+    for (let f = byId(current); f && trail.length < 20; f = byId(f.parent)) trail.unshift(f);
+    $("crumbs").replaceChildren(folderButton("", "All people", current ? "crumb" : "crumb here"),
+      ...trail.map((f) => folderButton(f.id, f.name, f.id === current ? "crumb here" : "crumb")));
+    const count = (id) => cards.filter((p) => {
+      for (let f = byId(p.extra.folder), i = 0; f && i < 20; f = byId(f.parent), i++) if (f.id === id) return true;
+      return false;
+    }).length;
+    const children = folders.filter((f) => (byId(f.parent) ? f.parent : "") === current)
+      .sort((a, b) => a.name.localeCompare(b.name));
+    $("chips").replaceChildren(...children.map((f) => folderButton(f.id, `📁 ${f.name} (${count(f.id)})`, "chip")));
+    $("renamefolder").hidden = $("delfolder").hidden = !byId(current);
+  }
 
   function redraw() {
-    fill($("folder"), "All people", current);
+    if (current && !byId(current)) current = "";
+    drawNav();
     cards.forEach((p) => fill(p.select, "No folder", p.extra.folder));
     refresh();
   }
 
-  $("folder").onchange = () => { current = $("folder").value; refresh(); };
   $("newfolder").onclick = () => {
     const name = prompt(current ? `New folder inside "${byId(current).name}"` : "New folder name")?.trim();
     if (!name) return;
     const id = createId();
     write(save("folders", id, { name, parent: current }));
     current = id;
+    drawNav();
   };
   $("renamefolder").onclick = () => {
     const f = byId(current);
@@ -64,6 +98,7 @@ export function createExtras(write) {
   };
   $("hide").onclick = () => setView({ hide: !view.hide });
   $("sortby").onchange = () => setView({ sort: $("sortby").value });
+  $("psize").oninput = () => document.documentElement.style.setProperty("--photo", $("psize").value + "rem");
   $("psize").onchange = () => setView({ photo: Number($("psize").value) });
   $("scale").onchange = () => setView({ scale: Number($("scale").value) });
 
@@ -99,12 +134,15 @@ export function createExtras(write) {
       const meter = el("div", { className: "meter" }, el("span", { textContent: "Know them" }), level, out);
       const frame = el("div", { className: "frame" });
       const fix = el("button", { type: "button", className: "fix", textContent: "Reposition" });
+      const zoom = el("input", { type: "range", min: 1, max: 3, step: 0.05, value: 1, className: "zoom", ariaLabel: "Zoom photo" });
+      zoom.oninput = () => { p.extra.pz = Number(zoom.value); frameImage(p); };
+      p.zoom = zoom;
       let moving = false, from = null;
       fix.onclick = () => {
         moving = !moving;
         fix.textContent = moving ? "Save position" : "Reposition";
         frame.classList.toggle("moving", moving);
-        if (!moving) setPerson(p, { px: p.extra.px ?? 50, py: p.extra.py ?? 50 });
+        if (!moving) setPerson(p, { px: p.extra.px ?? 50, py: p.extra.py ?? 50, pz: p.extra.pz ?? 1 });
       };
       photo.addEventListener("click", (e) => moving && e.preventDefault());
       photo.onpointerdown = (e) => { if (moving) { from = [e.clientX, e.clientY]; photo.setPointerCapture(e.pointerId); } };
@@ -114,11 +152,11 @@ export function createExtras(write) {
         const clamp = (v) => Math.max(0, Math.min(100, v));
         p.extra.px = clamp((p.extra.px ?? 50) - (e.clientX - from[0]) / 2);
         p.extra.py = clamp((p.extra.py ?? 50) - (e.clientY - from[1]) / 2);
-        p.image.style.objectPosition = `${p.extra.px}% ${p.extra.py}%`;
+        frameImage(p);
         from = [e.clientX, e.clientY];
       };
       photo.replaceWith(frame);
-      frame.append(photo, fix);
+      frame.append(photo, fix, zoom);
       p.select = el("select", { ariaLabel: "Folder" });
       p.select.onchange = () => setPerson(p, { folder: p.select.value });
       const button = (textContent, title, step) => el("button", { type: "button", textContent, title, ariaLabel: title, onclick: () => move(p, step) });
@@ -142,18 +180,20 @@ export function createExtras(write) {
       p.meter = { level, out };
     },
     update(p, data) {
-      const held = p.node.querySelector(".moving") ? { px: p.extra.px, py: p.extra.py } : {};
+      const held = p.node.querySelector(".moving") ? { px: p.extra.px, py: p.extra.py, pz: p.extra.pz } : {};
       p.extra = Object.fromEntries(FIELDS.filter((k) => data[k] !== undefined).map((k) => [k, data[k]]));
       Object.assign(p.extra, held);
       p.node.style.setProperty("--hue", data.level ? (data.level - 1) * 14 : 250);
       p.meter.level.value = data.level || 1;
       p.meter.out.textContent = data.level ? data.level + "/10" : "Not rated";
-      p.image.style.objectPosition = `${p.extra.px ?? 50}% ${p.extra.py ?? 50}%`;
+      p.zoom.value = p.extra.pz ?? 1;
+      frameImage(p);
       fill(p.select, "No folder", data.folder);
     },
     sort(list) {
       const by = { name: (a, b) => a.name.value.localeCompare(b.name.value), high: (a, b) => (b.extra.level || 0) - (a.extra.level || 0), low: (a, b) => (a.extra.level || 0) - (b.extra.level || 0) }[view.sort];
       cards = [...list].sort((a, b) => by?.(a, b) || rank(a) - rank(b));
+      drawNav();
       return cards;
     }
   };

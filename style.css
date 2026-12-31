@@ -62,10 +62,24 @@ details{position:relative}
 .extra select{flex:1;min-width:0}
 .grip{cursor:grab;font-size:1.2rem}
 .nophoto .frame{display:none}
-.read .extra,.read .fix,.read #newfolder,.read #renamefolder,.read #delfolder{display:none}
+.read .extra,.read .fix,.read #erase,.read #newfolder,.read #renamefolder,.read #delfolder{display:none}
 .read .meter input{pointer-events:none}
 @media(max-width:640px){header{position:static}.grip{display:none}.menu{right:auto;left:0}}
 input[type=range]{border:0;background:none;padding:0;accent-color:var(--mark)}
+
+/* v4 */
+#crumbs,#chips{display:contents}
+.crumb{border:0;background:none;padding:.35rem .4rem;color:var(--soft)}
+.crumb+.crumb::before{content:"› "}
+.crumb.here{color:var(--ink);font-weight:700}
+.chip{background:color-mix(in srgb,var(--mark) 14%,var(--card))}
+nav button.over{outline:2px dashed var(--mark)}
+#msg.error{cursor:pointer;color:var(--danger);border:1px solid var(--danger);border-radius:12px;padding:.6rem .9rem}
+#msg.error::after{content:"  ✕"}
+.zoom{display:none;position:absolute;left:.75rem;right:.75rem;bottom:.5rem;width:calc(100% - 1.5rem)}
+.moving .zoom{display:block}
+.frame{overflow:hidden}
+body{padding-bottom:max(1.5rem,env(safe-area-inset-bottom))}
 
 /* v3 */
 h1{background:linear-gradient(90deg,var(--mark),#ff6fa5);-webkit-background-clip:text;background-clip:text;color:transparent}

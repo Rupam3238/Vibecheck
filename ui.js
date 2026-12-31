@@ -19,9 +19,12 @@ export function createUI(actions) {
   }
 
   function place(parent, nodes) {
+    const focused = document.activeElement;
     nodes.forEach((node, index) => {
       if (parent.children[index] !== node) parent.insertBefore(node, parent.children[index] || null);
     });
+    // Moving a node drops its focus; give it back so typing is not interrupted.
+    if (focused && parent.contains(focused) && document.activeElement !== focused) focused.focus({ preventScroll: true });
   }
 
   function later(key, callback) {
@@ -245,9 +248,15 @@ export function createUI(actions) {
     people.delete(id);
   }
 
-  function setMessage(message) {
+  function setMessage(message, isError = false) {
     $("msg").textContent = message;
+    $("msg").classList.toggle("error", isError);
   }
+  $("msg").onclick = () => { if ($("msg").classList.contains("error")) setMessage(""); };
+  const menu = document.querySelector("details");
+  addEventListener("click", (e) => { if (!menu.contains(e.target)) menu.open = false; });
+  addEventListener("keydown", (e) => { if (e.key === "Escape") menu.open = false; });
+  $("erase").onclick = () => actions.onErase();
 
   $("search").oninput = filter;
   $("add").onclick = () => {

@@ -82,7 +82,7 @@ export function parseBackup(contents) {
     });
 
     const extra = {};
-    for (const key of ["level", "pos", "px", "py"]) if (person[key] !== undefined) extra[key] = finiteNumber(person[key], key);
+    for (const key of ["level", "pos", "px", "py", "pz"]) if (person[key] !== undefined) extra[key] = finiteNumber(person[key], key);
     if (person.folder !== undefined) extra.folder = text(person.folder, "folder");
     return { id, ...personData, extra, bullets };
   });
