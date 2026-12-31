@@ -4,10 +4,19 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function isAllowedUser() {
       return request.auth != null
+        && request.auth.token.email_verified == true
         && request.auth.token.email in [
           "duttarupam027@gmail.com",
           "falcongaming803@gmail.com"
         ];
+    }
+
+    match /folders/{id} {
+      allow read, write: if isAllowedUser();
+    }
+
+    match /settings/{id} {
+      allow read, write: if isAllowedUser();
     }
 
     match /people/{personId} {

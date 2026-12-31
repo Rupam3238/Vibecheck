@@ -9,6 +9,8 @@ import {
   saveBullet,
   savePerson
 } from "./data.js";
+import { createExtras } from "./extras.js";
+import { save } from "./data.js";
 import { createUI } from "./ui.js";
 import { createBackupDownload, parseBackup } from "./backup.js";
 
@@ -18,7 +20,9 @@ const snapshotPending = new Set();
 let pendingWrites = 0;
 let online = navigator.onLine;
 
+const extras = createExtras((promise) => write(promise));
 const ui = createUI({
+  extras,
   createId,
   onAddPerson,
   onSaveName: (id, name) => write(savePerson(id, { name })),
@@ -26,7 +30,7 @@ const ui = createUI({
   onSaveBullet: (personId, bulletId, data) => write(saveBullet(personId, bulletId, data)),
   onDeleteBullet: (personId, bulletId) => write(deleteBullet(personId, bulletId)),
   onDeletePerson: (id, bulletIds) => write(deletePerson(id, bulletIds)),
-  onExport: () => createBackupDownload(ui.getBackup()),
+  onExport: () => createBackupDownload(ui.getBackup(), extras.folders()),
   onImport: importFile
 });
 
@@ -57,7 +61,7 @@ function setSnapshotPending(key, hasPendingWrites) {
 
 function onAddPerson() {
   const id = createId();
-  write(savePerson(id, { name: "", photo: "", created: Date.now() }));
+  write(savePerson(id, { name: "", photo: "", created: Date.now(), folder: extras.current() }));
   return id;
 }
 
@@ -94,12 +98,13 @@ async function importFile(file) {
   }
   if (!confirm(`Restore ${records.length} people? Matching entries are overwritten; other entries are kept.`)) return;
 
-  const writes = [];
+  const writes = records.folders.map(({ id, ...folder }) => save("folders", id, folder));
   for (const person of records) {
     writes.push(savePerson(person.id, {
       name: person.name,
       photo: person.photo,
-      created: person.created
+      created: person.created,
+      ...person.extra
     }));
     for (const bullet of person.bullets) {
       writes.push(saveBullet(person.id, bullet.id, {
@@ -135,6 +140,7 @@ updateSyncStatus();
 
 watchAuth((user) => {
   stopNotebookListeners();
+  extras.stop();
   ui.clearPeople();
   const allowed = isAllowedUser(user);
   ui.setAuthState(allowed);
@@ -150,6 +156,7 @@ watchAuth((user) => {
   }
 
   ui.setMessage("Loading your notebook…");
+  extras.start(() => ui.arrange());
   peopleListener = listenForPeople((snapshot) => {
     setSnapshotPending("people", snapshot.metadata.hasPendingWrites);
     ui.renderPeople(snapshot.docs);

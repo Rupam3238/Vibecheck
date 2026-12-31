@@ -81,14 +81,20 @@ export function parseBackup(contents) {
       return { id: bulletId, ...bulletData };
     });
 
-    return { id, ...personData, bullets };
+    const extra = {};
+    for (const key of ["level", "pos", "px", "py"]) if (person[key] !== undefined) extra[key] = finiteNumber(person[key], key);
+    if (person.folder !== undefined) extra.folder = text(person.folder, "folder");
+    return { id, ...personData, extra, bullets };
   });
 
+  people.folders = (Array.isArray(root.folders) ? root.folders : []).map((f) => ({
+    id: documentId(f.id, "Folder"), name: text(f.name, "Folder name"), parent: text(f.parent || "", "Folder parent")
+  }));
   return people;
 }
 
-export function createBackupDownload(people) {
-  const contents = JSON.stringify({ people }, null, 2);
+export function createBackupDownload(people, folders) {
+  const contents = JSON.stringify({ people, folders }, null, 2);
   const url = URL.createObjectURL(new Blob([contents], { type: "application/json" }));
   const link = document.createElement("a");
   link.href = url;

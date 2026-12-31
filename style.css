@@ -38,3 +38,31 @@ button.armed,.row button.armed{background:var(--danger);color:var(--bg);font-wei
   #tools button{flex:1;padding:.35rem .5rem}
   #grid{grid-template-columns:minmax(0,1fr)}
 }
+
+/* v2 layout */
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:.5rem 0}
+nav{display:flex;flex-wrap:wrap;gap:.4rem;width:100%}
+#tools[hidden]~nav{display:none}
+select,summary{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:.35rem .8rem;cursor:pointer;max-width:100%}
+details{position:relative}
+.menu{position:absolute;right:0;top:110%;display:grid;gap:.5rem;width:15rem;padding:.8rem;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 30px #0005}
+.menu input{width:100%}
+#grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,17rem),1fr))}
+.card{box-shadow:0 6px 20px #0002}
+.frame{position:relative;margin:0 -1rem}
+.frame .photo{margin:0;aspect-ratio:auto;height:var(--photo,14rem)}
+.photo span{padding-top:calc(var(--photo,14rem) / 2 - 1em)}
+.fix{position:absolute;top:.5rem;right:.5rem;min-height:2rem;font-size:.8rem;opacity:.85}
+.photo img[hidden]~input~.fix,.frame:has(img[hidden]) .fix{display:none}
+.moving .photo{cursor:grab;touch-action:none;outline:3px solid var(--mark);outline-offset:-3px}
+.moving img{pointer-events:none}
+.meter,.extra{display:flex;align-items:center;gap:.5rem;margin-top:.5rem;font-size:.8rem;color:var(--soft)}
+.meter input{flex:1;min-width:0;min-height:0;padding:0;accent-color:var(--mark)}
+.extra button{min-height:2rem;padding:0 .6rem}
+.extra select{flex:1;min-width:0}
+.grip{cursor:grab;font-size:1.2rem}
+.nophoto .frame{display:none}
+.read .extra,.read .fix,.read #newfolder,.read #renamefolder,.read #delfolder{display:none}
+.read .meter input{pointer-events:none}
+@media(max-width:640px){header{position:static}.grip{display:none}.menu{right:auto;left:0}}
+input[type=range]{border:0;background:none;padding:0;accent-color:var(--mark)}

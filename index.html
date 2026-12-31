@@ -16,13 +16,27 @@
   <h1>Vibecheck</h1>
   <div id="tools" hidden>
     <input id="search" type="search" placeholder="Search a name" aria-label="Search a name">
-    <button id="add" class="mutate">Add person</button>
-    <button id="mode">Read</button>
-    <button id="export">Export</button>
-    <button id="import" class="mutate">Import</button>
-    <button id="out">Sign out</button>
+    <button id="add" class="mutate">+ Person</button>
+    <button id="hide">Hide photos</button>
+    <details>
+      <summary>Menu</summary>
+      <div class="menu">
+        <label>Photo size <input id="psize" type="range" min="7" max="24"></label>
+        <label>Overall size <input id="scale" type="range" min="80" max="130" step="5"></label>
+        <button id="mode">Read</button>
+        <button id="export">Export</button>
+        <button id="import" class="mutate">Import</button>
+        <button id="out">Sign out</button>
+      </div>
+    </details>
     <input id="file" type="file" accept=".json" hidden>
   </div>
+  <nav id="folders">
+    <select id="folder" aria-label="Show folder"></select>
+    <button id="newfolder" class="mutate">+ Folder</button>
+    <button id="renamefolder" class="mutate">Rename</button>
+    <button id="delfolder" class="mutate">Delete folder</button>
+  </nav>
 </header>
 <p id="sync" class="sync" role="status" aria-live="polite" hidden>Waiting to sync</p>
 <p id="msg" role="status">Loading…</p>

@@ -193,6 +193,7 @@ export function createUI(actions) {
     );
     const person = { id, node, name, image, hint, picker, list, bullets: new Map(), created: 0, photo: "" };
     people.set(id, person);
+    actions.extras.decorate(person, photo);
 
     name.oninput = () => {
       const value = name.value;
@@ -227,7 +228,7 @@ export function createUI(actions) {
   function filter() {
     const query = $("search").value.toLocaleLowerCase();
     people.forEach((person) => {
-      person.node.hidden = !person.name.value.toLocaleLowerCase().includes(query);
+      person.node.hidden = !person.name.value.toLocaleLowerCase().includes(query) || !actions.extras.visible(person);
     });
   }
 
@@ -276,6 +277,10 @@ export function createUI(actions) {
   });
 
   return {
+    arrange() {
+      place($("grid"), actions.extras.sort([...people.values()]).map((person) => person.node));
+      filter();
+    },
     clearPeople() {
       for (const id of people.keys()) dropPerson(id);
     },
@@ -286,6 +291,7 @@ export function createUI(actions) {
         name: person.name.value,
         photo: person.photo,
         created: person.created,
+        ...person.extra,
         bullets: sorted(person).map((bullet) => ({
           id: bullet.id,
           text: bullet.input.value,
@@ -310,12 +316,13 @@ export function createUI(actions) {
         if (hasPhoto && person.image.src !== person.photo) person.image.src = person.photo;
         person.image.hidden = !hasPhoto;
         person.hint.hidden = hasPhoto;
+        actions.extras.update(person, data);
         order.push(person);
       });
       for (const id of people.keys()) {
         if (!seen.has(id)) dropPerson(id);
       }
-      place($("grid"), order.sort((a, b) => a.created - b.created).map((person) => person.node));
+      place($("grid"), actions.extras.sort(order).map((person) => person.node));
       const currentMessage = $("msg").textContent;
       const routineMessage = !currentMessage || currentMessage === "Loading your notebook…" ||
         currentMessage === "No one here yet. Press Add person.";

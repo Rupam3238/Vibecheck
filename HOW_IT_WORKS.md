@@ -17,3 +17,5 @@ Person documents keep the existing `name`, `photo`, and `created` fields at `peo
 `firestore.rules` allows reads and writes only for the two authorized email addresses, including the notes subcollection. Publish these rules to the existing `vibecheckforme` Firestore database in Firebase Console (Firestore Database → Rules). Client-side email checks alone are not a security boundary.
 
 Vercel should serve the repository root as static files over HTTPS. The web manifest and service worker make the app installable and cache the app modules, icons, stylesheet, manifest, and Firebase SDK files. Bump the cache name in `sw.js` when changing the cached app file set.
+
+- `extras.js`: folders (`folders/{id}`: name, parent), view settings (`settings/view`), and the person fields level, folder, pos, px, py.

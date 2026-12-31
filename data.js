@@ -48,6 +48,10 @@ export const deletePerson = (personId, bulletIds) =>
     await deleteDoc(doc(db, "people", personId));
   });
 
+export const watch = (name, onNext) => onSnapshot(collection(db, name), onNext, console.error);
+export const save = (name, id, data) => trackWrite(() => setDoc(doc(db, name, id), data, { merge: true }));
+export const remove = (name, id) => trackWrite(() => deleteDoc(doc(db, name, id)));
+
 export function onWriteState(listener) {
   writeListeners.add(listener);
   listener(pendingWrites);

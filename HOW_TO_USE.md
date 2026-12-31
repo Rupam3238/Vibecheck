@@ -19,3 +19,10 @@ Open the site once while online, then use the browser's **Install app** or **Add
 ## Access
 
 Only `duttarupam027@gmail.com` and `falcongaming803@gmail.com` can use the shared notebook. Firestore security rules enforce this on the database; the sign-in screen also rejects other accounts.
+
+## Folders, order and view
+- Publish firestore.rules in Firebase before using folders.
+- Pick a folder, then "+ Folder" to nest one inside it. Choose each person's folder on their card.
+- Arrows (or dragging the dots on a computer) reorder people.
+- "Reposition": drag the photo, then "Save position".
+- Sizes and hidden photos sync across devices.
